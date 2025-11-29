@@ -456,6 +456,9 @@ void run_ftp_client(const std::string& host, uint16_t port,
             std::cout << "  mkdir <dir>                           - Create directory\n";
             std::cout << "  rmdir <dir>                           - Remove directory\n";
             std::cout << "  rename, mv <from> <to>                - Rename file\n";
+            std::cout << "  save-connection <name> [description]  - Save current connection\n";
+            std::cout << "  list-connections                      - List saved connections\n";
+            std::cout << "  remove-connection <name>              - Remove saved connection\n";
             std::cout << "  quit, exit, bye                       - Exit\n";
         }
         else if (cmd.name == "ls" || cmd.name == "list" || cmd.name == "dir") {
@@ -571,6 +574,77 @@ void run_ftp_client(const std::string& host, uint16_t port,
                 if (client.rename(cmd.args[0], cmd.args[1])) {
                     std::cout << colors::GREEN << "Renamed " << cmd.args[0] << " to " << cmd.args[1]
                               << colors::RESET << std::endl;
+                }
+            }
+        }
+        else if (cmd.name == "save-connection") {
+            if (cmd.args.empty()) {
+                std::cout << colors::RED << "Usage: save-connection <name> [description]"
+                          << colors::RESET << std::endl;
+            } else {
+                BookmarkManager bookmarks;
+                ConnectionConfig config;
+                config.protocol = secure ? Protocol::FTPS : Protocol::FTP;
+                config.host = host;
+                config.port = port;
+                config.user = user;
+
+                if (cmd.args.size() > 1) {
+                    // Join remaining args as description
+                    config.description = cmd.args[1];
+                    for (size_t i = 2; i < cmd.args.size(); ++i) {
+                        config.description += " " + cmd.args[i];
+                    }
+                }
+
+                if (bookmarks.add_connection(cmd.args[0], config)) {
+                    std::cout << colors::GREEN << "Connection '" << cmd.args[0]
+                              << "' saved successfully" << colors::RESET << std::endl;
+                    std::cout << colors::DIM << "Use 'ctyftp connect " << cmd.args[0]
+                              << "' to connect next time" << colors::RESET << std::endl;
+                } else {
+                    std::cerr << colors::RED << "Failed to save connection"
+                              << colors::RESET << std::endl;
+                }
+            }
+        }
+        else if (cmd.name == "remove-connection" || cmd.name == "delete-connection") {
+            if (cmd.args.empty()) {
+                std::cout << colors::RED << "Usage: remove-connection <name>"
+                          << colors::RESET << std::endl;
+            } else {
+                BookmarkManager bookmarks;
+                if (bookmarks.remove_connection(cmd.args[0])) {
+                    std::cout << colors::GREEN << "Connection '" << cmd.args[0]
+                              << "' removed successfully" << colors::RESET << std::endl;
+                } else {
+                    std::cerr << colors::RED << "Connection '" << cmd.args[0]
+                              << "' not found" << colors::RESET << std::endl;
+                }
+            }
+        }
+        else if (cmd.name == "list-connections") {
+            BookmarkManager bookmarks;
+            auto names = bookmarks.list_names();
+
+            if (names.empty()) {
+                std::cout << colors::YELLOW << "No saved connections found."
+                          << colors::RESET << std::endl;
+            } else {
+                std::cout << colors::BOLD << "Saved connections:" << colors::RESET << "\n";
+                for (const auto& name : names) {
+                    auto conn = bookmarks.get_connection(name);
+                    if (conn) {
+                        std::cout << "  " << colors::CYAN << colors::BOLD << name
+                                  << colors::RESET << " - " << colors::DIM
+                                  << protocol_to_string(conn->protocol) << "://"
+                                  << conn->user << "@" << conn->host << ":" << conn->port
+                                  << colors::RESET;
+                        if (!conn->description.empty()) {
+                            std::cout << " (" << conn->description << ")";
+                        }
+                        std::cout << "\n";
+                    }
                 }
             }
         }

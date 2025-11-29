@@ -35,6 +35,9 @@ CommandParser::CommandParser() {
         "cancel",
         "verbose",
         "save-connection",
+        "list-connections",
+        "remove-connection",
+        "delete-connection",
         "quit", "exit", "bye"
     };
 
