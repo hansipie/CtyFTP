@@ -26,6 +26,7 @@ endif()
 # Source files
 set(SOURCES
     src/main.cpp
+    src/common.cpp
     src/utils.cpp
     src/progress.cpp
     src/listing.cpp
