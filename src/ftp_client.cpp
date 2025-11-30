@@ -381,8 +381,8 @@ std::optional<size_t> FTPClient::size(const std::string& filename) {
         return std::nullopt;
     }
 
-    double file_size;
-    res = curl_easy_getinfo(curl_, CURLINFO_CONTENT_LENGTH_DOWNLOAD, &file_size);
+    curl_off_t file_size;
+    res = curl_easy_getinfo(curl_, CURLINFO_CONTENT_LENGTH_DOWNLOAD_T, &file_size);
 
     if (res != CURLE_OK || file_size < 0) {
         return std::nullopt;

@@ -5,9 +5,34 @@
 #include "utils.h"
 #include "listing.h"
 #include "command_parser.h"
+#include "bookmarks.h"
 #include <iostream>
 #include <fstream>
 #include <cstring>
+#include <sys/stat.h>
+#include <fcntl.h>
+
+// Windows compatibility for POSIX constants
+#ifdef _WIN32
+#ifndef S_IRUSR
+#define S_IRUSR 0400
+#define S_IWUSR 0200
+#define S_IXUSR 0100
+#define S_IRGRP 0040
+#define S_IWGRP 0020
+#define S_IXGRP 0010
+#define S_IROTH 0004
+#define S_IWOTH 0002
+#define S_IXOTH 0001
+#endif
+#ifndef O_RDONLY
+#define O_RDONLY _O_RDONLY
+#define O_WRONLY _O_WRONLY
+#define O_CREAT _O_CREAT
+#define O_TRUNC _O_TRUNC
+#endif
+#include <io.h>
+#endif
 
 namespace ctyftp {
 

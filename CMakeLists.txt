@@ -10,16 +10,12 @@ find_package(CURL REQUIRED)
 find_package(Threads REQUIRED)
 
 # Optional: Find libssh for SFTP support
-find_package(PkgConfig)
-if(PKG_CONFIG_FOUND)
-    pkg_check_modules(LIBSSH libssh)
-endif()
+find_package(libssh CONFIG)
 
 # Include directories
 include_directories(${CMAKE_SOURCE_DIR}/include)
 include_directories(${CURL_INCLUDE_DIRS})
-if(LIBSSH_FOUND)
-    include_directories(${LIBSSH_INCLUDE_DIRS})
+if(libssh_FOUND)
     add_definitions(-DHAVE_LIBSSH)
 endif()
 
@@ -37,7 +33,7 @@ set(SOURCES
 )
 
 # Add SFTP client if libssh is available
-if(LIBSSH_FOUND)
+if(libssh_FOUND)
     list(APPEND SOURCES src/sftp_client.cpp)
 endif()
 
@@ -50,8 +46,8 @@ target_link_libraries(ctyftp
     Threads::Threads
 )
 
-if(LIBSSH_FOUND)
-    target_link_libraries(ctyftp ${LIBSSH_LIBRARIES})
+if(libssh_FOUND)
+    target_link_libraries(ctyftp ssh)
 endif()
 
 # Compiler warnings
